@@ -39,7 +39,7 @@ fn main() {
         UserCreatedHandler {},
         crosstown_bus::QueueProperties {
             auto_delete: false,
-            durable: false,
+            durable: true,
             use_dead_letter: true,
             consume_queue_name: Some("tutorial8".to_owned()),
         },
