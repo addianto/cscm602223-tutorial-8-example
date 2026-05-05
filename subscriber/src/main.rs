@@ -1,6 +1,6 @@
 use borsh::{BorshDeserialize, BorshSerialize};
 use crosstown_bus::{CrosstownBus, HandleError, MessageHandler};
-use std::{thread, time};
+use std::{env, thread, time};
 
 #[derive(Debug, Clone, BorshDeserialize, BorshSerialize)]
 pub struct UserCreatedEventMessage {
@@ -23,10 +23,12 @@ impl MessageHandler<UserCreatedEventMessage> for UserCreatedHandler {
 }
 
 fn main() {
-    let listener = match CrosstownBus::new_subscriber("amqp://guest:guest@localhost:5672".to_owned()) {
+    let amqp_url = env::var("AMQP_URL").unwrap_or_else(|_| "amqp://guest:guest@localhost:5672".to_owned());
+
+    let listener = match CrosstownBus::new_subscriber(amqp_url.clone()) {
         Ok(subscriber) => subscriber,
         Err(err) => {
-            eprintln!("Failed to connect to AMQP broker at localhost:5672: {err}");
+            eprintln!("Failed to connect to AMQP broker at {amqp_url}: {err}");
             eprintln!("Start RabbitMQ first, then run this subscriber again.");
             return;
         }
